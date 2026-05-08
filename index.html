@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百年孤独 · 布恩迪亚家族 · 漫画族谱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f0e8;
+    font-family: 'ZCOOL KuaiLe', 'Ma Shan Zheng', 'Comic Sans MS', cursive, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Manga paper texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.01) 2px,
+      rgba(0,0,0,0.01) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .manga-title {
+    text-align: center;
+    padding: 40px 20px 10px;
+    position: relative;
+  }
+  .manga-title h1 {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    color: #1a1a1a;
+    text-shadow: 3px 3px 0 #ddd;
+    letter-spacing: 12px;
+    position: relative;
+    display: inline-block;
+  }
+  .manga-title h1::before,
+  .manga-title h1::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 60px;
+    height: 3px;
+    background: #1a1a1a;
+  }
+  .manga-title h1::before { left: -80px; }
+  .manga-title h1::after { right: -80px; }
+  .manga-title .subtitle {
+    font-size: clamp(14px, 2vw, 20px);
+    color: #666;
+    margin-top: 5px;
+    letter-spacing: 4px;
+  }
+
+  /* Speed lines behind title */
+  .speed-lines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .speed-lines::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200%;
+    height: 200%;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(
+      transparent 0deg,
+      transparent 3deg,
+      rgba(0,0,0,0.02) 3deg,
+      rgba(0,0,0,0.02) 4deg
+    );
+  }
+
+  .generation-section {
+    margin: 20px auto;
+    max-width: 1200px;
+    padding: 0 20px;
+  }
+
+  .gen-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+    padding: 8px 15px;
+    background: #1a1a1a;
+    color: #f5f0e8;
+    clip-path: polygon(0 0, 98% 0, 100% 50%, 98% 100%, 0 100%, 2% 50%);
+    font-size: clamp(16px, 2.5vw, 22px);
+    letter-spacing: 3px;
+  }
+  .gen-number {
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: bold;
+    font-family: 'Ma Shan Zheng', serif;
+    color: #ffd700;
+  }
+
+  .panels-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+
+  /* Individual manga panel */
+  .manga-panel {
+    position: relative;
+    width: clamp(160px, 22vw, 240px);
+    background: #fff;
+    border: 3px solid #1a1a1a;
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    overflow: hidden;
+  }
+  .manga-panel:hover {
+    transform: translateY(-5px) rotate(-1deg);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.2);
+    z-index: 10;
+  }
+  .manga-panel.female {
+    border-radius: 0 20px 0 20px;
+  }
+  .manga-panel.male {
+    border-radius: 0;
+  }
+
+  /* Screentone pattern background */
+  .screentone {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 180px;
+    opacity: 0.08;
+    background: radial-gradient(circle, #000 1px, transparent 1px);
+    background-size: 4px 4px;
+    pointer-events: none;
+  }
+
+  /* Character portrait area */
+  .portrait {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .portrait svg {
+    width: 120px;
+    height: 150px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Panel info section */
+  .panel-info {
+    padding: 10px 12px 12px;
+    border-top: 2px solid #1a1a1a;
+    position: relative;
+  }
+  .char-name-zh {
+    font-family: 'Ma Shan Zheng', serif;
+    font-size: clamp(14px, 1.8vw, 18px);
+    color: #1a1a1a;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+  .char-name-en {
+    font-size: 10px;
+    color: #888;
+    margin-top: 2px;
+    font-family: Georgia, serif;
+    font-style: italic;
+  }
+
+  /* Speech bubble for description */
+  .speech-bubble {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border: 2px solid #1a1a1a;
+    border-radius: 18px;
+    padding: 12px 15px;
+    min-width: 220px;
+    max-width: 300px;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.6;
+    z-index: 100;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+    font-family: 'ZCOOL KuaiLe', sans-serif;
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 12px solid #1a1a1a;
+  }
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid #fff;
+    z-index: 1;
+  }
+  .manga-panel:hover .speech-bubble {
+    display: block;
+    animation: bubblePop 0.3s ease;
+  }
+
+  @keyframes bubblePop {
+    0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
+    70% { transform: translateX(-50%) scale(1.05); }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+
+  /* Emotion/action lines */
+  .action-lines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .manga-panel:hover .action-lines {
+    opacity: 1;
+  }
+
+  /* Connection lines between panels */
+  .connections-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Marriage badge */
+  .marriage-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    background: #ff4757;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border: 2px solid #1a1a1a;
+    z-index: 5;
+  }
+
+  /* Generation color bands */
+  .gen-band {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+  }
+  .gen-1 .gen-band { background: #e74c3c; }
+  .gen-2 .gen-band { background: #e67e22; }
+  .gen-3 .gen-band { background: #f1c40f; }
+  .gen-4 .gen-band { background: #27ae60; }
+  .gen-5 .gen-band { background: #3498db; }
+  .gen-6 .gen-band { background: #9b59b6; }
+  .gen-7 .gen-band { background: #e84393; }
+
+  /* Keyword tag */
+  .keyword-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 6px;
+    margin-top: 5px;
+    border: 1px solid #1a1a1a;
+    background: #ffeaa7;
+    color: #1a1a1a;
+    letter-spacing: 1px;
+  }
+
+  /* Bottom credits */
+  .credits {
+    text-align: center;
+    padding: 30px;
+    color: #999;
+    font-size: 12px;
+    border-top: 2px solid #ddd;
+    margin-top: 20px;
+    letter-spacing: 2px;
+  }
+
+  /* Halftone overlay for dramatic effect */
+  .halftone-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.03) 100%);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Panel connector arrows */
+  .connector-section {
+    display: flex;
+    justify-content: center;
+    margin: -5px 0 10px;
+    gap: 40px;
+  }
+  .connector-arrow {
+    font-size: 24px;
+    color: #aaa;
+    animation: arrowBounce 1.5s infinite;
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+  }
+
+  /* Exclamation marks */
+  .exclaim {
+    position: absolute;
+    font-size: 28px;
+    font-weight: bold;
+    color: #e74c3c;
+    font-family: 'Ma Shan Zheng', serif;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .manga-panel:hover .exclaim {
+    opacity: 1;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .manga-panel { width: clamp(140px, 42vw, 200px); }
+    .portrait { height: 140px; }
+    .portrait svg { width: 90px; height: 115px; }
+    .gen-header { clip-path: none; border-radius: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="halftone-overlay"></div>
+
+<div class="manga-title">
+  <div class="speed-lines"></div>
+  <h1>百年孤独</h1>
+  <div class="subtitle">布恩迪亚家族 · 漫画族谱</div>
+</div>
+
+<div id="app"></div>
+
+<div class="credits">
+  加夫列尔·加西亚·马尔克斯 — Cien Años de Soledad — 七代家族的孤独命运
+</div>
+
+<script>
+// =========== FAMILY DATA ===========
+const familyData = {
+  generations: [
+    {
+      gen: 1,
+      label: '第一代 · 创世',
+      members: [
+        {
+          id: 'jose_arcadio_buendia',
+          zh: '何塞·阿尔卡蒂奥·布恩迪亚',
+          en: 'José Arcadio Buendía',
+          gender: 'M',
+          desc: '家族创始人，马孔多的建立者。痴迷于炼金术和科学实验，最终被绑在栗子树下，在疯狂中度过余生。',
+          keyword: '炼金术·疯狂',
+          trait: 'founder',
+          hair: 'wild',
+          expression: 'intense'
+        },
+        {
+          id: 'ursula',
+          zh: '乌尔苏拉·伊瓜兰',
+          en: 'Úrsula Iguarán',
+          gender: 'F',
+          desc: '家族的支柱与灵魂，活了超过百年。坚韧务实，用双手撑起整个家族。',
+          keyword: '百年·支柱',
+          trait: 'matriarch',
+          hair: 'bun',
+          expression: 'determined'
+        }
+      ]
+    },
+    {
+      gen: 2,
+      label: '第二代 · 战争与孤独',
+      members: [
+        {
+          id: 'jose_arcadio_son',
+          zh: '何塞·阿尔卡蒂奥',
+          en: 'José Arcadio (son)',
+          gender: 'M',
+          desc: '身材魁梧如巨人，与吉普赛女人私奔。归来后娶了养妹丽贝卡，死于神秘枪杀。',
+          keyword: '巨人·私奔',
+          trait: 'brute',
+          hair: 'messy',
+          expression: 'fierce'
+        },
+        {
+          id: 'coronel',
+          zh: '奥雷里亚诺上校',
+          en: 'Col. Aureliano Buendía',
+          gender: 'M',
+          desc: '发动三十二次武装起义均告失败。晚年在作坊里反复制作小金鱼，再熔化，再制作。',
+          keyword: '三十二次起义·小金鱼',
+          trait: 'colonel',
+          hair: 'military',
+          expression: 'stoic'
+        },
+        {
+          id: 'amaranta',
+          zh: '阿玛兰妲',
+          en: 'Amaranta',
+          gender: 'F',
+          desc: '终身未嫁，编织自己的裹尸布。对爱情既渴望又拒绝，在孤独中燃尽一生。',
+          keyword: '裹尸布·孤独',
+          trait: 'tragic',
+          hair: 'long',
+          expression: 'melancholy'
+        },
+        {
+          id: 'rebeca',
+          zh: '丽贝卡',
+          en: 'Rebeca',
+          gender: 'F',
+          desc: '养女，带着父母遗骨来到家中。嫁给何塞·阿尔卡蒂奥后，被家族放逐。',
+          keyword: '遗骨·放逐',
+          trait: 'outsider',
+          hair: 'wild_f',
+          expression: 'haunted'
+        },
+        {
+          id: 'pilar',
+          zh: '庇拉尔·特尔内拉',
+          en: 'Pilar Ternera',
+          gender: 'F',
+          desc: '纸牌算命者，与两代布恩迪亚男人有染。活了超过一百四十五岁。',
+          keyword: '纸牌·命运',
+          trait: 'fortune',
+          hair: 'flowing',
+          expression: 'knowing'
+        }
+      ]
+    },
+    {
+      gen: 3,
+      label: '第三代 · 命运轮回',
+      members: [
+        {
+          id: 'arcadio',
+          zh: '阿尔卡蒂奥',
+          en: 'Arcadio',
+          gender: 'M',
+          desc: '私生子，成为马孔多的暴君。被行刑队枪决时高喊自由万岁。',
+          keyword: '暴君·枪决',
+          trait: 'tyrant',
+          hair: 'slick',
+          expression: 'cruel'
+        },
+        {
+          id: 'aureliano_jose',
+          zh: '奥雷里亚诺·何塞',
+          en: 'Aureliano José',
+          gender: 'M',
+          desc: '上校与庇拉尔之子。爱上自己的姑妈阿玛兰妲，在战争中被杀。',
+          keyword: '禁忌之爱',
+          trait: 'doomed',
+          hair: 'curly',
+          expression: 'yearning'
+        },
+        {
+          id: 'remedios_bella',
+          zh: '美人儿蕾梅黛丝',
+          en: 'Remedios the Beauty',
+          gender: 'F',
+          desc: '绝世美貌使无数男人为她而死。不谙世事，最终抓着床单飞升天际消失。',
+          keyword: '飞升·绝世',
+          trait: 'ethereal',
+          hair: 'floating',
+          expression: 'serene'
+        },
+        {
+          id: 'santa_sofia',
+          zh: '圣索菲亚·德拉·彼达',
+          en: 'Santa Sofía de la Piedad',
+          gender: 'F',
+          desc: '阿尔卡蒂奥之妻。沉默寡言，像影子一般默默操持家务。',
+          keyword: '沉默·影子',
+          trait: 'invisible',
+          hair: 'plain',
+          expression: 'blank'
+        }
+      ]
+    },
+    {
+      gen: 4,
+      label: '第四代 · 双子与迷失',
+      members: [
+        {
+          id: 'aureliano_segundo',
+          zh: '奥雷里亚诺第二',
+          en: 'Aureliano Segundo',
+          gender: 'M',
+          desc: '双胞胎之一，纵情享乐。与情人佩特拉在一起时牲畜疯狂繁殖，财源滚滚。',
+          keyword: '狂欢·繁殖',
+          trait: 'hedonist',
+          hair: 'thick',
+          expression: 'jovial'
+        },
+        {
+          id: 'jose_arcadio_segundo',
+          zh: '何塞·阿尔卡蒂奥第二',
+          en: 'José Arcadio Segundo',
+          gender: 'M',
+          desc: '双胞胎之一，目睹香蕉公司大屠杀。独自在房间里研究梅尔基亚德斯的羊皮卷。',
+          keyword: '大屠杀·羊皮卷',
+          trait: 'witness',
+          hair: 'unkempt',
+          expression: 'haunted_m'
+        },
+        {
+          id: 'fernanda',
+          zh: '费尔南达·德尔·卡尔皮奥',
+          en: 'Fernanda del Carpio',
+          gender: 'F',
+          desc: '出身没落贵族，虔诚守旧。试图用清规戒律束缚整个家族。',
+          keyword: '虔诚·束缚',
+          trait: 'pious',
+          hair: 'updo',
+          expression: 'stern'
+        },
+        {
+          id: 'petra',
+          zh: '佩特拉·科特斯',
+          en: 'Petra Cotes',
+          gender: 'F',
+          desc: '奥雷里亚诺第二的情人。她的爱情使万物繁盛。',
+          keyword: '情人·繁盛',
+          trait: 'lover',
+          hair: 'curly_f',
+          expression: 'warm'
+        }
+      ]
+    },
+    {
+      gen: 5,
+      label: '第五代 · 衰落',
+      members: [
+        {
+          id: 'renata',
+          zh: '梅梅（雷纳塔）',
+          en: 'Renata Remedios (Meme)',
+          gender: 'F',
+          desc: '爱上汽车修理工毛里西奥。母亲发现后将她送入修道院，从此沉默不语。',
+          keyword: '沉默·修道院',
+          trait: 'silenced',
+          hair: 'short_f',
+          expression: 'empty'
+        },
+        {
+          id: 'amaranta_ursula',
+          zh: '阿玛兰妲·乌尔苏拉',
+          en: 'Amaranta Úrsula',
+          gender: 'F',
+          desc: '家族最后的活力女性。从欧洲归来试图复兴家族，与侄子相爱，死于难产。',
+          keyword: '复兴·悲剧',
+          trait: 'vivacious',
+          hair: 'modern',
+          expression: 'bright'
+        },
+        {
+          id: 'jose_arcadio_sem',
+          zh: '何塞·阿尔卡蒂奥（神学院）',
+          en: 'José Arcadio (Seminarian)',
+          gender: 'M',
+          desc: '被送去罗马学习神学。回来后成为放荡纨绔，被四个少年溺死在浴缸中。',
+          keyword: '堕落·溺亡',
+          trait: 'decadent',
+          hair: 'neat',
+          expression: 'arrogant'
+        },
+        {
+          id: 'mauricio',
+          zh: '毛里西奥·巴比洛尼亚',
+          en: 'Mauricio Babilonia',
+          gender: 'M',
+          desc: '汽车修理工，梅梅的爱人。身边总围绕着黄蝴蝶，被枪击后瘫痪至死。',
+          keyword: '黄蝴蝶·瘫痪',
+          trait: 'butterfly',
+          hair: 'worker',
+          expression: 'gentle'
+        }
+      ]
+    },
+    {
+      gen: 6,
+      label: '第六代 · 破译',
+      members: [
+        {
+          id: 'aureliano_babilonia',
+          zh: '奥雷里亚诺·巴比洛尼亚',
+          en: 'Aureliano Babilonia',
+          gender: 'M',
+          desc: '梅梅和毛里西奥之子。在阁楼中研读羊皮卷，最终破译出家族百年的命运。',
+          keyword: '破译·命运',
+          trait: 'scholar',
+          hair: 'disheveled',
+          expression: 'absorbed'
+        }
+      ]
+    },
+    {
+      gen: 7,
+      label: '第七代 · 终结',
+      members: [
+        {
+          id: 'aureliano_pig',
+          zh: '奥雷里亚诺（猪尾巴）',
+          en: 'Aureliano (pig tail)',
+          gender: 'M',
+          desc: '家族的最后一人，生来带有猪尾巴——预言应验。被蚂蚁吞噬，马孔多在飓风中从世界上被抹去。',
+          keyword: '猪尾巴·终结',
+          trait: 'last',
+          hair: 'baby',
+          expression: 'innocent'
+        }
+      ]
+    }
+  ]
+};
+
+// =========== SVG CHARACTER GENERATOR ===========
+function generateCharacterSVG(member) {
+  const g = member.gender;
+  const trait = member.trait;
+
+  // Color palette for each trait
+  const palettes = {
+    founder: { bg: '#fff3e0', accent: '#d4a017', skin: '#f5d0a9' },
+    matriarch: { bg: '#fce4ec', accent: '#c0392b', skin: '#f5d0a9' },
+    brute: { bg: '#efebe9', accent: '#5d4037', skin: '#d4a574' },
+    colonel: { bg: '#e8eaf6', accent: '#283593', skin: '#e8c39e' },
+    tragic: { bg: '#f3e5f5', accent: '#7b1fa2', skin: '#f5d0a9' },
+    outsider: { bg: '#e8f5e9', accent: '#2e7d32', skin: '#e8c39e' },
+    fortune: { bg: '#fff8e1', accent: '#ff6f00', skin: '#d4a574' },
+    tyrant: { bg: '#fbe9e7', accent: '#bf360c', skin: '#e8c39e' },
+    doomed: { bg: '#e1f5fe', accent: '#0277bd', skin: '#e8c39e' },
+    ethereal: { bg: '#fafafa', accent: '#e91e63', skin: '#fce4ec' },
+    invisible: { bg: '#f5f5f5', accent: '#9e9e9e', skin: '#f5d0a9' },
+    hedonist: { bg: '#fff9c4', accent: '#f57f17', skin: '#e8c39e' },
+    witness: { bg: '#e0e0e0', accent: '#37474f', skin: '#e8c39e' },
+    pious: { bg: '#ede7f6', accent: '#4a148c', skin: '#f5d0a9' },
+    lover: { bg: '#fce4ec', accent: '#c2185b', skin: '#d4a574' },
+    silenced: { bg: '#eceff1', accent: '#546e7a', skin: '#f5d0a9' },
+    vivacious: { bg: '#e8f5e9', accent: '#00897b', skin: '#f5d0a9' },
+    decadent: { bg: '#f3e5f5', accent: '#6a1b9a', skin: '#e8c39e' },
+    butterfly: { bg: '#fffde7', accent: '#fdd835', skin: '#d4a574' },
+    scholar: { bg: '#e3f2fd', accent: '#1565c0', skin: '#e8c39e' },
+    last: { bg: '#ffebee', accent: '#b71c1c', skin: '#fce4ec' }
+  };
+
+  const p = palettes[trait] || { bg: '#f5f5f5', accent: '#333', skin: '#f5d0a9' };
+  const isFemale = g === 'F';
+
+  // Build SVG parts
+  let hairSVG = '';
+  let faceSVG = '';
+  let bodySVG = '';
+  let extraSVG = '';
+
+  // Face base
+  faceSVG = `
+    <ellipse cx="60" cy="60" rx="28" ry="32" fill="${p.skin}" stroke="#1a1a1a" stroke-width="2"/>
+  `;
+
+  // Eyes - manga style (large, expressive)
+  const eyeStyles = {
+    intense: `<ellipse cx="50" cy="56" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="55" r="4" fill="#1a1a1a"/><circle cx="53" cy="53" r="1.5" fill="#fff"/>
+              <ellipse cx="70" cy="56" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="55" r="4" fill="#1a1a1a"/><circle cx="73" cy="53" r="1.5" fill="#fff"/>`,
+    determined: `<ellipse cx="50" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="56" r="3.5" fill="#1a1a1a"/><circle cx="53" cy="54" r="1.2" fill="#fff"/>
+                 <ellipse cx="70" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="56" r="3.5" fill="#1a1a1a"/><circle cx="73" cy="54" r="1.2" fill="#fff"/>
+                 <line x1="44" y1="50" x2="54" y2="51" stroke="#1a1a1a" stroke-width="2"/>
+                 <line x1="66" y1="51" x2="76" y2="50" stroke="#1a1a1a" stroke-width="2"/>`,
+    fierce: `<ellipse cx="50" cy="56" rx="5.5" ry="5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><circle cx="50" cy="55" r="3.5" fill="#1a1a1a"/>
+             <ellipse cx="70" cy="56" rx="5.5" ry="5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><circle cx="70" cy="55" r="3.5" fill="#1a1a1a"/>
+             <line x1="43" y1="48" x2="55" y2="51" stroke="#1a1a1a" stroke-width="2.5"/>
+             <line x1="65" y1="51" x2="77" y2="48" stroke="#1a1a1a" stroke-width="2.5"/>`,
+    stoic: `<ellipse cx="50" cy="57" rx="4" ry="3" fill="#1a1a1a"/><circle cx="52" cy="56" r="1" fill="#fff"/>
+            <ellipse cx="70" cy="57" rx="4" ry="3" fill="#1a1a1a"/><circle cx="72" cy="56" r="1" fill="#fff"/>
+            <line x1="44" y1="52" x2="56" y2="52" stroke="#1a1a1a" stroke-width="1.5"/>
+            <line x1="64" y1="52" x2="76" y2="52" stroke="#1a1a1a" stroke-width="1.5"/>`,
+    melancholy: `<ellipse cx="50" cy="58" rx="5" ry="6.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="50" cy="58" r="3.5" fill="#4a148c"/><circle cx="52" cy="56" r="1.5" fill="#fff"/>
+                 <ellipse cx="70" cy="58" rx="5" ry="6.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="70" cy="58" r="3.5" fill="#4a148c"/><circle cx="72" cy="56" r="1.5" fill="#fff"/>
+                 <path d="M46 52 Q50 54 54 52" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+                 <path d="M66 52 Q70 54 74 52" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`,
+    haunted: `<ellipse cx="50" cy="57" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="50" cy="57" r="2.5" fill="#1a1a1a"/>
+              <ellipse cx="70" cy="57" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="70" cy="57" r="2.5" fill="#1a1a1a"/>`,
+    knowing: `<path d="M45 57 Q50 53 55 57" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+              <path d="M65 57 Q70 53 75 57" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+              <circle cx="50" cy="55" r="2" fill="#1a1a1a"/><circle cx="70" cy="55" r="2" fill="#1a1a1a"/>`,
+    cruel: `<ellipse cx="50" cy="56" rx="4" ry="3.5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><circle cx="50" cy="56" r="2.5" fill="#c62828"/>
+            <ellipse cx="70" cy="56" rx="4" ry="3.5" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><circle cx="70" cy="56" r="2.5" fill="#c62828"/>
+            <line x1="43" y1="49" x2="55" y2="52" stroke="#1a1a1a" stroke-width="2.5"/>
+            <line x1="65" y1="52" x2="77" y2="49" stroke="#1a1a1a" stroke-width="2.5"/>`,
+    yearning: `<ellipse cx="50" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="56" r="3.5" fill="#0277bd"/><circle cx="53" cy="54" r="1.5" fill="#fff"/>
+               <ellipse cx="70" cy="57" rx="5.5" ry="6.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="56" r="3.5" fill="#0277bd"/><circle cx="73" cy="54" r="1.5" fill="#fff"/>`,
+    serene: `<path d="M46 57 Q50 55 54 57" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+             <path d="M66 57 Q70 55 74 57" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`,
+    blank: `<circle cx="50" cy="57" r="2" fill="#1a1a1a"/>
+            <circle cx="70" cy="57" r="2" fill="#1a1a1a"/>`,
+    jovial: `<ellipse cx="50" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="55" r="3.5" fill="#1a1a1a"/><circle cx="53" cy="53" r="1.8" fill="#fff"/>
+             <ellipse cx="70" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="55" r="3.5" fill="#1a1a1a"/><circle cx="73" cy="53" r="1.8" fill="#fff"/>
+             <path d="M48 51 Q50 49 53 51" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+             <path d="M67 51 Q70 49 73 51" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`,
+    haunted_m: `<ellipse cx="50" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="50" cy="58" r="2" fill="#1a1a1a"/>
+                <ellipse cx="70" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="70" cy="58" r="2" fill="#1a1a1a"/>
+                <path d="M44 63 L47 61" stroke="#1a1a1a" stroke-width="1" opacity="0.4"/>
+                <path d="M73 61 L76 63" stroke="#1a1a1a" stroke-width="1" opacity="0.4"/>`,
+    stern: `<ellipse cx="50" cy="57" rx="4" ry="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="50" cy="57" r="2.5" fill="#1a1a1a"/>
+            <ellipse cx="70" cy="57" rx="4" ry="4" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="70" cy="57" r="2.5" fill="#1a1a1a"/>
+            <line x1="44" y1="51" x2="56" y2="53" stroke="#1a1a1a" stroke-width="2"/>
+            <line x1="64" y1="53" x2="76" y2="51" stroke="#1a1a1a" stroke-width="2"/>`,
+    warm: `<ellipse cx="50" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="55" r="3" fill="#c2185b"/><circle cx="53" cy="53" r="1.5" fill="#fff"/>
+           <ellipse cx="70" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="55" r="3" fill="#c2185b"/><circle cx="73" cy="53" r="1.5" fill="#fff"/>`,
+    empty: `<line x1="46" y1="57" x2="54" y2="57" stroke="#1a1a1a" stroke-width="2"/>
+            <line x1="66" y1="57" x2="74" y2="57" stroke="#1a1a1a" stroke-width="2"/>`,
+    bright: `<ellipse cx="50" cy="55" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="54" r="4" fill="#00897b"/><circle cx="53" cy="52" r="2" fill="#fff"/><circle cx="49" cy="56" r="1" fill="#fff"/>
+             <ellipse cx="70" cy="55" rx="6" ry="7" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="54" r="4" fill="#00897b"/><circle cx="73" cy="52" r="2" fill="#fff"/><circle cx="69" cy="56" r="1" fill="#fff"/>`,
+    arrogant: `<ellipse cx="50" cy="57" rx="4" ry="3" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="50" cy="57" r="2" fill="#1a1a1a"/>
+               <ellipse cx="70" cy="57" rx="4" ry="3" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="70" cy="57" r="2" fill="#1a1a1a"/>
+               <line x1="44" y1="53" x2="56" y2="52" stroke="#1a1a1a" stroke-width="1.5"/>
+               <line x1="64" y1="52" x2="76" y2="53" stroke="#1a1a1a" stroke-width="1.5"/>`,
+    gentle: `<ellipse cx="50" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="55" r="3" fill="#5d4037"/><circle cx="53" cy="53" r="1.5" fill="#fff"/>
+             <ellipse cx="70" cy="56" rx="5" ry="5.5" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="55" r="3" fill="#5d4037"/><circle cx="73" cy="53" r="1.5" fill="#fff"/>`,
+    absorbed: `<ellipse cx="50" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="56" r="3.5" fill="#1565c0"/><circle cx="53" cy="54" r="1.5" fill="#fff"/>
+               <ellipse cx="70" cy="57" rx="5" ry="6" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="56" r="3.5" fill="#1565c0"/><circle cx="73" cy="54" r="1.5" fill="#fff"/>`,
+    innocent: `<ellipse cx="50" cy="55" rx="7" ry="8" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="51" cy="54" r="4.5" fill="#1a1a1a"/><circle cx="53" cy="52" r="2.5" fill="#fff"/><circle cx="49" cy="56" r="1" fill="#fff"/>
+               <ellipse cx="70" cy="55" rx="7" ry="8" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="71" cy="54" r="4.5" fill="#1a1a1a"/><circle cx="73" cy="52" r="2.5" fill="#fff"/><circle cx="69" cy="56" r="1" fill="#fff"/>`
+  };
+
+  const eyes = eyeStyles[member.expression] || eyeStyles.intense;
+
+  // Mouth
+  const mouthStyles = {
+    founder: `<path d="M52 68 Q60 72 68 68" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`,
+    matriarch: `<line x1="54" y1="69" x2="66" y2="69" stroke="#1a1a1a" stroke-width="1.5"/>`,
+    colonel: `<line x1="54" y1="70" x2="66" y2="70" stroke="#1a1a1a" stroke-width="2"/>`,
+    tragic: `<path d="M54 70 Q60 67 66 70" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`,
+    ethereal: `<circle cx="60" cy="68" rx="3" ry="2" fill="#fce4ec" stroke="#1a1a1a" stroke-width="1"/>`,
+    jovial: `<path d="M52 67 Q60 75 68 67" stroke="#1a1a1a" stroke-width="1.5" fill="#fff"/>`,
+    cruel: `<path d="M52 67 Q60 73 68 67" stroke="#1a1a1a" stroke-width="2" fill="none"/>`,
+    bright: `<path d="M54 67 Q60 73 66 67" stroke="#1a1a1a" stroke-width="1.5" fill="#fff"/>`,
+    innocent: `<circle cx="60" cy="69" rx="4" ry="3" fill="#fce4ec" stroke="#1a1a1a" stroke-width="1"/>`,
+    default: `<path d="M55 69 Q60 72 65 69" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>`
+  };
+  const mouth = mouthStyles[trait] || mouthStyles.default;
+
+  // Nose
+  const nose = `<path d="M58 62 Q60 65 62 62" stroke="#1a1a1a" stroke-width="1" fill="none"/>`;
+
+  // Hair styles
+  const hairMap = {
+    wild: `<path d="M30 52 Q25 25 45 20 Q55 15 65 18 Q80 22 85 40 Q90 55 88 60 L88 55 Q82 30 65 25 Q55 22 48 25 Q35 30 33 50 Z" fill="#1a1a1a"/>
+           <path d="M28 48 Q30 35 38 28" stroke="#333" stroke-width="2" fill="none"/>
+           <path d="M82 42 Q85 52 87 56" stroke="#333" stroke-width="2" fill="none"/>`,
+    bun: `<ellipse cx="60" cy="25" rx="20" ry="14" fill="#2c2c2c" stroke="#1a1a1a" stroke-width="2"/>
+          <path d="M32 50 Q30 30 42 25 Q55 18 75 25 Q85 30 88 50" fill="#2c2c2c" stroke="#1a1a1a" stroke-width="1.5"/>
+          <circle cx="60" cy="18" r="10" fill="#333" stroke="#1a1a1a" stroke-width="1.5"/>`,
+    messy: `<path d="M28 55 Q20 20 50 15 Q70 12 85 25 Q95 40 90 58 L86 50 Q82 28 65 22 Q45 18 35 30 Q30 40 32 55 Z" fill="#3e2723"/>
+            <path d="M25 45 L20 35" stroke="#3e2723" stroke-width="3"/>
+            <path d="M88 48 L93 38" stroke="#3e2723" stroke-width="3"/>
+            <path d="M35 22 L30 12" stroke="#3e2723" stroke-width="3"/>`,
+    military: `<path d="M33 52 Q32 35 42 28 Q55 20 78 28 Q88 35 87 52 L85 48 Q84 35 75 30 Q60 25 45 30 Q36 35 35 48 Z" fill="#1a1a1a"/>`,
+    long: `<path d="M32 48 Q30 30 45 22 Q55 18 70 22 Q85 28 88 48 L90 85 Q85 95 80 100 L80 60 Q82 40 70 30 Q55 24 45 30 Q35 40 35 60 L35 100 Q30 95 28 85 Z" fill="#1a1a1a"/>`,
+    wild_f: `<path d="M25 55 Q20 25 45 18 Q60 14 75 20 Q92 28 90 55 L92 75 Q88 90 85 95 L82 60 Q84 35 68 26 Q52 20 40 28 Q30 38 33 60 L30 95 Q26 88 24 75 Z" fill="#3e2723"/>
+             <path d="M22 50 Q28 60 25 72" stroke="#3e2723" stroke-width="2" fill="none"/>
+             <path d="M92 50 Q88 62 91 72" stroke="#3e2723" stroke-width="2" fill="none"/>`,
+    flowing: `<path d="M30 50 Q28 28 48 20 Q60 16 72 20 Q90 28 88 50 L92 80 Q88 100 82 110 L80 65 Q82 38 68 28 Q55 22 45 28 Q34 38 36 65 L32 110 Q26 100 24 80 Z" fill="#5d4037"/>
+              <path d="M36 65 Q34 80 36 95" stroke="#4e342e" stroke-width="1.5" fill="none"/>
+              <path d="M80 65 Q82 80 80 95" stroke="#4e342e" stroke-width="1.5" fill="none"/>`,
+    slick: `<path d="M33 55 Q32 30 48 22 Q60 18 72 22 Q88 30 87 55 L85 48 Q82 32 70 26 Q58 22 48 26 Q36 32 35 48 Z" fill="#1a1a1a"/>`,
+    curly: `<path d="M30 55 Q28 30 45 20 Q60 15 75 20 Q90 30 88 55" fill="#3e2723" stroke="#1a1a1a" stroke-width="1"/>
+            <circle cx="32" cy="40" r="5" fill="#3e2723"/><circle cx="36" cy="30" r="5" fill="#3e2723"/>
+            <circle cx="85" cy="40" r="5" fill="#3e2723"/><circle cx="82" cy="30" r="5" fill="#3e2723"/>
+            <circle cx="50" cy="18" r="5" fill="#3e2723"/><circle cx="65" cy="17" r="5" fill="#3e2723"/>`,
+    floating: `<path d="M20 55 Q15 15 50 10 Q70 8 85 15 Q100 25 95 55 L98 45 Q100 20 80 12 Q65 6 45 10 Q20 15 18 48 Z" fill="#1a1a1a"/>
+               <path d="M18 48 Q10 30 22 15" stroke="#1a1a1a" stroke-width="4" fill="none" opacity="0.5"/>
+               <path d="M98 45 Q105 28 95 12" stroke="#1a1a1a" stroke-width="4" fill="none" opacity="0.5"/>`,
+    plain: `<path d="M34 52 Q33 32 48 24 Q60 18 72 24 Q87 32 86 52 L84 48 Q82 35 70 28 Q58 22 48 28 Q38 35 36 48 Z" fill="#5d4037"/>`,
+    thick: `<path d="M30 52 Q28 25 48 18 Q60 14 72 18 Q92 25 90 52 L88 45 Q86 28 70 22 Q58 18 48 22 Q34 28 32 45 Z" fill="#3e2723"/>
+            <path d="M48 18 Q55 14 62 16 Q68 14 72 18" stroke="#3e2723" stroke-width="4" fill="none"/>`,
+    unkempt: `<path d="M30 55 Q26 28 48 18 Q62 13 78 20 Q92 30 88 55" fill="#4e342e"/>
+              <path d="M28 45 L22 38" stroke="#4e342e" stroke-width="3"/><path d="M42 16 L38 8" stroke="#4e342e" stroke-width="3"/>
+              <path d="M72 14 L75 6" stroke="#4e342e" stroke-width="3"/><path d="M90 42 L95 35" stroke="#4e342e" stroke-width="3"/>`,
+    updo: `<path d="M34 52 Q32 30 48 22 Q60 16 72 22 Q88 30 86 52 L84 45 Q82 32 70 26 Q58 20 48 26 Q36 32 36 45 Z" fill="#2c2c2c"/>
+           <ellipse cx="60" cy="16" rx="18" ry="10" fill="#333" stroke="#1a1a1a" stroke-width="1.5"/>
+           <circle cx="60" cy="10" r="6" fill="#2c2c2c" stroke="#1a1a1a" stroke-width="1"/>`,
+    curly_f: `<path d="M28 55 Q25 28 45 18 Q60 12 75 18 Q95 28 92 55 L95 75 Q90 90 85 95 L84 60 Q86 35 72 25 Q58 18 46 25 Q34 35 36 60 L32 95 Q28 88 25 75 Z" fill="#5d4037"/>
+              <circle cx="28" cy="50" r="6" fill="#5d4037"/><circle cx="92" cy="50" r="6" fill="#5d4037"/>
+              <circle cx="25" cy="65" r="5" fill="#5d4037"/><circle cx="95" cy="65" r="5" fill="#5d4037"/>`,
+    short_f: `<path d="M34 55 Q32 30 48 22 Q60 18 72 22 Q88 30 86 55 L84 48 Q82 32 70 26 Q58 22 48 26 Q36 32 36 48 Z" fill="#3e2723"/>
+              <path d="M34 50 Q30 55 32 65" stroke="#3e2723" stroke-width="3"/>
+              <path d="M86 50 Q90 55 88 65" stroke="#3e2723" stroke-width="3"/>`,
+    modern: `<path d="M32 52 Q30 28 48 20 Q60 15 72 20 Q90 28 88 52 L86 48 Q84 30 70 24 Q58 18 48 24 Q36 30 34 48 Z" fill="#3e2723"/>
+             <path d="M86 48 Q88 55 85 68 Q82 75 78 78" stroke="#3e2723" stroke-width="4" fill="none"/>`,
+    neat: `<path d="M34 52 Q33 30 50 22 Q60 18 70 22 Q87 30 86 52 L84 46 Q82 32 70 26 Q60 22 50 26 Q38 32 36 46 Z" fill="#1a1a1a"/>`,
+    worker: `<path d="M32 55 Q30 30 48 22 Q60 18 72 22 Q90 30 88 55 L86 48 Q84 32 70 26 Q58 20 48 26 Q36 32 34 48 Z" fill="#3e2723"/>`,
+    disheveled: `<path d="M28 55 Q25 25 48 16 Q62 12 78 18 Q95 28 90 55" fill="#3e2723"/>
+                 <path d="M26 48 L20 40" stroke="#3e2723" stroke-width="2.5"/>
+                 <path d="M55 14 L52 5" stroke="#3e2723" stroke-width="2.5"/>
+                 <path d="M78 15 L82 7" stroke="#3e2723" stroke-width="2.5"/>
+                 <path d="M92 45 L97 38" stroke="#3e2723" stroke-width="2.5"/>`,
+    baby: `<path d="M38 48 Q42 38 52 35 Q60 33 68 35 Q78 38 82 48" fill="none" stroke="#bf9060" stroke-width="2"/>
+           <circle cx="50" cy="36" r="3" fill="#bf9060" opacity="0.5"/>
+           <circle cx="65" cy="35" r="3" fill="#bf9060" opacity="0.5"/>`
+  };
+
+  hairSVG = hairMap[member.hair] || hairMap.messy;
+
+  // Body
+  if (isFemale) {
+    bodySVG = `<path d="M42 88 Q35 95 30 115 L25 145 L40 145 L45 120 L55 125 L60 145 L65 125 L75 120 L80 145 L95 145 L90 115 Q85 95 78 88" fill="${p.accent}" stroke="#1a1a1a" stroke-width="2"/>
+               <path d="M42 88 Q60 95 78 88" fill="${p.skin}" stroke="#1a1a1a" stroke-width="1.5"/>`;
+  } else {
+    bodySVG = `<rect x="35" y="90" width="50" height="55" rx="3" fill="${p.accent}" stroke="#1a1a1a" stroke-width="2"/>
+               <line x1="60" y1="90" x2="60" y2="130" stroke="#1a1a1a" stroke-width="1" opacity="0.3"/>
+               <path d="M45 88 Q60 95 75 88" fill="${p.skin}" stroke="#1a1a1a" stroke-width="1.5"/>`;
+  }
+
+  // Special extras based on trait
+  const extras = {
+    founder: `<circle cx="90" cy="45" r="8" fill="none" stroke="#d4a017" stroke-width="1.5" stroke-dasharray="2 2"/>
+              <text x="90" y="48" text-anchor="middle" font-size="8" fill="#d4a017">Au</text>`,
+    colonel: `<rect x="76" y="100" width="15" height="3" fill="#ffd700" stroke="#1a1a1a" stroke-width="0.5"/>
+              <rect x="76" y="105" width="15" height="3" fill="#ffd700" stroke="#1a1a1a" stroke-width="0.5"/>`,
+    fortune: `<rect x="80" y="95" width="16" height="22" rx="2" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+              <text x="88" y="110" text-anchor="middle" font-size="10" fill="#e74c3c">♠</text>`,
+    ethereal: `<path d="M15 120 Q20 90 35 80" stroke="#e91e63" stroke-width="1" fill="none" opacity="0.5" stroke-dasharray="3 3"/>
+               <path d="M105 120 Q100 90 85 80" stroke="#e91e63" stroke-width="1" fill="none" opacity="0.5" stroke-dasharray="3 3"/>
+               <text x="60" y="145" text-anchor="middle" font-size="8" fill="#e91e63" opacity="0.6">↑ 飞升 ↑</text>`,
+    butterfly: `<path d="M85 35 Q95 25 100 35 Q95 45 85 35 Z" fill="#fdd835" stroke="#f57f17" stroke-width="1" opacity="0.8"/>
+                <path d="M85 35 Q95 45 100 35 Q95 25 85 35 Z" fill="#ffee58" stroke="#f57f17" stroke-width="1" opacity="0.6" transform="translate(2,8) scale(0.8)"/>`,
+    last: `<path d="M75 138 Q78 145 82 140" stroke="#e84393" stroke-width="2" fill="#fce4ec"/>`,
+    scholar: `<rect x="20" y="110" width="18" height="24" rx="1" fill="#e3f2fd" stroke="#1a1a1a" stroke-width="1.2"/>
+              <line x1="23" y1="116" x2="35" y2="116" stroke="#1565c0" stroke-width="0.8"/>
+              <line x1="23" y1="120" x2="35" y2="120" stroke="#1565c0" stroke-width="0.8"/>
+              <line x1="23" y1="124" x2="35" y2="124" stroke="#1565c0" stroke-width="0.8"/>`,
+    witness: `<circle cx="15" cy="100" r="3" fill="#b71c1c" opacity="0.4"/>
+              <circle cx="20" cy="110" r="2" fill="#b71c1c" opacity="0.3"/>
+              <circle cx="12" cy="115" r="2.5" fill="#b71c1c" opacity="0.35"/>`,
+    pious: `<path d="M56 95 L60 88 L64 95" stroke="#ffd700" stroke-width="1.5" fill="none"/>
+            <line x1="60" y1="88" x2="60" y2="82" stroke="#ffd700" stroke-width="1.5"/>`
+  };
+  extraSVG = extras[trait] || '';
+
+  // Blush for female characters
+  let blush = '';
+  if (isFemale && !['silenced', 'invisible', 'stern'].includes(trait)) {
+    blush = `<ellipse cx="42" cy="65" rx="5" ry="3" fill="#ff8a80" opacity="0.3"/>
+             <ellipse cx="78" cy="65" rx="5" ry="3" fill="#ff8a80" opacity="0.3"/>`;
+  }
+
+  return `<svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+    <rect width="120" height="150" fill="${p.bg}" rx="0"/>
+    ${bodySVG}
+    ${faceSVG}
+    ${nose}
+    ${eyes}
+    ${mouth}
+    ${blush}
+    ${hairSVG}
+    ${extraSVG}
+  </svg>`;
+}
+
+// =========== RENDER ===========
+function render() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  familyData.generations.forEach((gen, gi) => {
+    html += `<div class="generation-section">`;
+    html += `<div class="gen-header">
+      <span class="gen-number">${'零一二三四五六七'[gen.gen]}</span>
+      <span>${gen.label}</span>
+    </div>`;
+
+    if (gi > 0) {
+      html += `<div class="connector-section">`;
+      for (let i = 0; i < Math.min(gen.members.length, 4); i++) {
+        html += `<span class="connector-arrow">▼</span>`;
+      }
+      html += `</div>`;
+    }
+
+    html += `<div class="panels-row">`;
+    gen.members.forEach(member => {
+      const genderClass = member.gender === 'F' ? 'female' : 'male';
+      const svgContent = generateCharacterSVG(member);
+      const genColors = ['', '#e74c3c', '#e67e22', '#f1c40f', '#27ae60', '#3498db', '#9b59b6', '#e84393'];
+
+      html += `
+        <div class="manga-panel ${genderClass} gen-${member.gen || gen.gen}" data-id="${member.id}">
+          <div class="gen-band" style="background:${genColors[gen.gen]}"></div>
+          <div class="screentone"></div>
+          <div class="action-lines">
+            <svg width="100%" height="100%" style="position:absolute;top:0;left:0;">
+              <line x1="0" y1="0" x2="30%" y2="30%" stroke="#000" stroke-width="0.5" opacity="0.15"/>
+              <line x1="100%" y1="0" x2="70%" y2="30%" stroke="#000" stroke-width="0.5" opacity="0.15"/>
+              <line x1="0" y1="100%" x2="30%" y2="70%" stroke="#000" stroke-width="0.5" opacity="0.15"/>
+              <line x1="100%" y1="100%" x2="70%" y2="70%" stroke="#000" stroke-width="0.5" opacity="0.15"/>
+            </svg>
+          </div>
+          <div class="portrait">
+            ${svgContent}
+          </div>
+          <div class="panel-info">
+            <div class="char-name-zh">${member.zh}</div>
+            <div class="char-name-en">${member.en}</div>
+            <div class="keyword-tag">${member.keyword}</div>
+          </div>
+          <div class="speech-bubble">${member.desc}</div>
+          ${member.gender === 'F' ? '<div class="marriage-badge">♀</div>' : ''}
+          <span class="exclaim" style="top:5px;right:${member.gender === 'F' ? '35' : '8'}px;">！</span>
+        </div>
+      `;
+    });
+    html += `</div></div>`;
+  });
+
+  app.innerHTML = html;
+
+  // Add slight random rotation to panels for manga feel
+  document.querySelectorAll('.manga-panel').forEach((panel, i) => {
+    const rot = (Math.random() - 0.5) * 3;
+    panel.style.transform = `rotate(${rot}deg)`;
+    panel.addEventListener('mouseenter', () => {
+      panel.style.transform = `translateY(-5px) rotate(-1deg) scale(1.02)`;
+    });
+    panel.addEventListener('mouseleave', () => {
+      panel.style.transform = `rotate(${rot}deg)`;
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
