@@ -373,11 +373,145 @@
     .portrait svg { width: 90px; height: 115px; }
     .gen-header { clip-path: none; border-radius: 4px; }
   }
+
+  /* ========== XIAOHONGSHU SCREENSHOT MODE ========== */
+  .xhs-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2000;
+    background: #ff2442;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-family: 'ZCOOL KuaiLe', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(255,36,66,0.3);
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .xhs-toggle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 18px rgba(255,36,66,0.4);
+  }
+
+  /* XHS mode: fixed width container, cards show descriptions */
+  body.xhs-mode {
+    background: #f5f0e8;
+    overflow-y: auto;
+  }
+  body.xhs-mode .halftone-overlay,
+  body.xhs-mode body::before {
+    display: none;
+  }
+  body.xhs-mode #app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 15px 40px;
+  }
+  body.xhs-mode .manga-title {
+    padding: 50px 20px 20px;
+  }
+  body.xhs-mode .manga-title h1 {
+    font-size: 48px;
+  }
+  body.xhs-mode .manga-title .subtitle {
+    font-size: 18px;
+  }
+
+  body.xhs-mode .generation-section {
+    max-width: 1080px;
+    padding: 0 10px;
+  }
+  body.xhs-mode .gen-header {
+    font-size: 20px;
+    margin-bottom: 18px;
+    clip-path: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+  }
+
+  body.xhs-mode .panels-row {
+    gap: 20px;
+    margin-bottom: 35px;
+  }
+
+  body.xhs-mode .manga-panel {
+    width: 220px;
+    transform: none !important;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.12);
+  }
+  body.xhs-mode .manga-panel:hover {
+    transform: none !important;
+  }
+
+  /* Show speech bubbles as inline descriptions in XHS mode */
+  body.xhs-mode .speech-bubble {
+    display: block !important;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    min-width: auto;
+    max-width: none;
+    border: none;
+    border-top: 1px dashed #ccc;
+    border-radius: 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    box-shadow: none;
+    animation: none !important;
+    background: #fffef5;
+    color: #555;
+    line-height: 1.6;
+  }
+  body.xhs-mode .speech-bubble::after,
+  body.xhs-mode .speech-bubble::before {
+    display: none;
+  }
+
+  /* Hide hover-only elements in XHS mode */
+  body.xhs-mode .action-lines { display: none; }
+  body.xhs-mode .exclaim { display: none; }
+
+  /* XHS watermark */
+  .xhs-watermark {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: #ccc;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  body.xhs-mode .xhs-watermark {
+    display: block;
+  }
+
+  /* XHS page markers for multi-image posts */
+  .xhs-page-marker {
+    display: none;
+    text-align: center;
+    padding: 15px;
+    color: #ff2442;
+    font-size: 13px;
+    letter-spacing: 3px;
+    border-top: 2px dashed #ffccd5;
+    margin: 20px 40px;
+  }
+  body.xhs-mode .xhs-page-marker {
+    display: block;
+  }
 </style>
 </head>
 <body>
 
 <div class="halftone-overlay"></div>
+
+<button class="xhs-toggle" onclick="toggleXhsMode()">
+  小红书截图模式
+</button>
 
 <div class="manga-title">
   <div class="speed-lines"></div>
@@ -386,6 +520,10 @@
 </div>
 
 <div id="app"></div>
+
+<div class="xhs-watermark">
+  百年孤独 · 布恩迪亚家族漫画族谱
+</div>
 
 <div class="credits">
   加夫列尔·加西亚·马尔克斯 — Cien Años de Soledad — 七代家族的孤独命运
@@ -986,6 +1124,41 @@ function render() {
 }
 
 render();
+
+// =========== XIAOHONGSHU MODE ===========
+let xhsMode = false;
+function toggleXhsMode() {
+  xhsMode = !xhsMode;
+  document.body.classList.toggle('xhs-mode', xhsMode);
+  const btn = document.querySelector('.xhs-toggle');
+  btn.textContent = xhsMode ? '返回互动模式' : '小红书截图模式';
+  btn.style.background = xhsMode ? '#1a1a1a' : '#ff2442';
+
+  // Insert page break markers between certain generations for screenshot guidance
+  const existing = document.querySelectorAll('.xhs-page-marker');
+  existing.forEach(el => el.remove());
+
+  if (xhsMode) {
+    const sections = document.querySelectorAll('.generation-section');
+    // Suggest page breaks: after gen 2, after gen 4, after gen 5
+    const breakAfter = [1, 3, 4]; // 0-indexed: gen2, gen4, gen5
+    breakAfter.forEach(idx => {
+      if (sections[idx]) {
+        const marker = document.createElement('div');
+        marker.className = 'xhs-page-marker';
+        marker.textContent = '— — — 建议在此截图分页 — — —';
+        sections[idx].after(marker);
+      }
+    });
+
+    // Remove random rotations
+    document.querySelectorAll('.manga-panel').forEach(panel => {
+      panel.style.transform = 'none';
+    });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
 </script>
 </body>
 </html>
